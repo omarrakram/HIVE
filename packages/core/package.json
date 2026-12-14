@@ -1,0 +1,23 @@
+{
+  "name": "@hive/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HIVE deterministic orchestration: mentions, delivery routing, loop prevention. No LLM involved.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hive/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

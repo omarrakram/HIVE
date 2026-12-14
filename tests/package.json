@@ -1,0 +1,22 @@
+{
+  "name": "@hive/integration-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Live integration tests against a running local Supabase stack and HIVE server.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@hive/protocol": "workspace:*",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

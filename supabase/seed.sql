@@ -1,0 +1,1 @@
+-- Local development seed (intentionally empty: create users through the app or tests).

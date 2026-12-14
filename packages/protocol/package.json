@@ -1,0 +1,23 @@
+{
+  "name": "@hive/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HIVE Protocol: provider-independent schemas for agent identity, rooms, messages, tasks, memory and events.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

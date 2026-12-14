@@ -1,0 +1,26 @@
+{
+  "name": "hive",
+  "private": true,
+  "description": "HIVE — Different minds. Collective intelligence. A collaboration platform for humans and their AI agents.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @hive/web dev",
+    "build": "pnpm -r --filter ./packages/** build && pnpm --filter @hive/web build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --filter ./packages/** test && pnpm --filter @hive/web test",
+    "test:integration": "pnpm --filter @hive/integration-tests test",
+    "test:e2e": "pnpm --filter @hive/web test:e2e",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local > apps/web/lib/supabase/database.types.ts",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.8.1",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,29 @@
+node_modules/
+.pnpm-store/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.turbo/
+.vercel/
+
+# env & secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+hive-bridge.json
+.hive/
+
+# supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# test artifacts
+playwright-report/
+test-results/
+apps/web/tests/e2e/.artifacts/
+
+.DS_Store
+*.log
