@@ -392,3 +392,15 @@ export async function requireRoomInWorkspace(roomId: string, workspaceId: string
   const { data } = await admin().from("rooms").select("workspace_id").eq("id", roomId).maybeSingle();
   if (!data || data.workspace_id !== workspaceId) throw new HiveError("not_found", "Room not found");
 }
+
+/**
+ * Humans who open a public room become participants (like joining a channel),
+ * so they show up in presence, @mention autocomplete and task assignment.
+ */
+export async function ensureHumanParticipant(human: HumanActor, access: { room: { id: string; is_private: boolean }; membership: { status: string } | null }) {
+  if (access.room.is_private || (access.membership && access.membership.status === "active")) return false;
+  await admin()
+    .from("room_members")
+    .upsert({ room_id: access.room.id, principal_id: human.id, role: "member", status: "active", added_by: human.id, updated_at: new Date().toISOString() });
+  return true;
+}

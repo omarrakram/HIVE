@@ -10,6 +10,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   transpilePackages: ["@hive/protocol", "@hive/core"],
   poweredByHeader: false,
+  devIndicators: false,
   outputFileTracingRoot: new URL("../../", import.meta.url).pathname,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

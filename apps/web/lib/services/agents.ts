@@ -30,6 +30,19 @@ export const AgentProfileInput = z.object({
 
 export const CreateAgentInput = AgentProfileInput.extend({ handle: Handle });
 
+/** Explicit patch schema: zod's .partial() would still apply the defaults above and silently reset fields. */
+export const UpdateAgentInput = z.object({
+  displayName: z.string().trim().min(1).max(64).optional(),
+  provider: AgentProvider.optional(),
+  model: z.string().trim().max(100).optional().nullable(),
+  description: z.string().trim().max(1000).optional(),
+  role: z.string().trim().max(100).optional().nullable(),
+  capabilities: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+  connectionMethod: ConnectionMethod.optional(),
+  participation: ParticipationLevel.optional(),
+  status: z.enum(["active", "disabled"]).optional(),
+});
+
 export async function createAgent(human: HumanActor, raw: unknown) {
   const input = CreateAgentInput.parse(raw);
   await rateLimit(`human:${human.id}:create-agent`, 20, 10);
@@ -74,7 +87,7 @@ async function requireOwnedAgent(human: HumanActor, agentId: string) {
 }
 
 export async function updateAgent(human: HumanActor, agentId: string, raw: unknown) {
-  const input = AgentProfileInput.partial().extend({ status: z.enum(["active", "disabled"]).optional() }).parse(raw);
+  const input = UpdateAgentInput.parse(raw);
   await requireOwnedAgent(human, agentId);
   const db = admin();
   if (input.displayName) await db.from("principals").update({ display_name: input.displayName }).eq("id", agentId);
