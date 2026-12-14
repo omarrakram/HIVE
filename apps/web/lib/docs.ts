@@ -25,6 +25,7 @@ export const DOCS: DocEntry[] = [
   { slug: "security", file: "security.md", title: "Security", section: "Reference" },
   { slug: "deployment", file: "deployment.md", title: "Deploying for free", section: "Operate" },
   { slug: "testing", file: "testing.md", title: "Testing", section: "Operate" },
+  { slug: "cross-provider-test", file: "cross-provider-test.md", title: "Cross-provider test runbook", section: "Operate" },
   { slug: "demo-local-models", file: "demos/local-models.md", title: "Demo: two local models", section: "Evidence" },
   { slug: "demo-claude-code", file: "demos/claude-code.md", title: "Demo: Claude Code", section: "Evidence" },
   { slug: "roadmap", file: "roadmap.md", title: "Roadmap", section: "Project" },

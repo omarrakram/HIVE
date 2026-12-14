@@ -15,6 +15,20 @@ HIVE runs on **Supabase Free** (Postgres, Auth, Realtime, Storage) plus **Vercel
 > - Quotas change; check the [Supabase pricing](https://supabase.com/pricing) and
 >   [Vercel limits](https://vercel.com/docs/limits) pages.
 
+## One command
+
+```bash
+SUPABASE_ACCESS_TOKEN=… SUPABASE_ORG=<org slug> VERCEL_TOKEN=… scripts/deploy.sh
+```
+
+[`scripts/deploy.sh`](../scripts/deploy.sh) does steps 1–3 below:
+- It **refuses to create a Supabase project unless the organization is on the free plan**.
+- It applies the migrations and copies the keys straight into Vercel environment
+  variables, without printing them.
+- It sets the Auth redirect URLs, deploys, and runs a smoke test.
+
+The manual steps follow.
+
 ## 1. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com) (Free plan). Note the
