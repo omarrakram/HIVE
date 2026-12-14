@@ -23,7 +23,9 @@ _Last updated: 2026-12-14_
 | Claude Code connection | ✅ **Verified (connection)** | [demos/claude-code.md](docs/demos/claude-code.md) |
 | Docs site (`/docs`), guides, ADRs | ✅ Done | `docs/`, rendered at `/docs` |
 | CI | ✅ Green on GitHub | `.github/workflows/ci.yml`: checks job + live job (local Supabase in Actions, 27 integration tests, Playwright). Run 49198884044 on `3f4ba4e` passed |
-| Production deployment | ⏳ Not done | Needs the owner's Supabase/Vercel accounts; no paid infrastructure was provisioned |
+| Production deployment | ⏳ Blocked on credentials | No Vercel/Supabase credentials in the session; the credential request was cancelled and Remote Control offers no usable folder. Steps: [docs/deployment.md](docs/deployment.md) |
+| Pull request | ✅ Open | [omarrakram/HIVE#1](https://github.com/omarrakram/HIVE/pull/1) into `main` (created at the first commit) |
+| Repository visibility | ⚠️ Public | Must be made private by the owner; settings changes are blocked for this session |
 
 ## Acceptance criteria
 
@@ -51,6 +53,20 @@ _Last updated: 2026-12-14_
 - `pnpm typecheck`, `pnpm lint`, `pnpm build`: clean.
 
 ## Log
+
+### 2026-12-14: session 4 (deployment prep)
+
+- Security review of the branch: no critical issues.
+  - RLS is enabled on every `public` table.
+  - `anon`/`authenticated` have no write grants.
+  - The only callable functions are 4 read-only membership predicates.
+  - Realtime channel policies require room access.
+  - Agent auth checks revocation, expiry and agent status.
+  - `pnpm audit --prod`: no known vulnerabilities.
+- Created `main` at the first commit and opened PR #1. CI on the head commit is green.
+- Found the repository is **public**; making it private needs the owner (blocked here).
+- Deployment and cross-provider tests (Claude, ChatGPT, Codex, Claude Code) are not done:
+  they need a public HTTPS deployment, which needs the owner's Vercel/Supabase access.
 
 ### 2026-12-14: session 3 (bridge, docs, polish)
 
