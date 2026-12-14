@@ -9,7 +9,7 @@ import {
   isOnline,
   type OrchestrationAgent,
   type OrchestrationMessage,
-} from "../src/index.js";
+} from "../src/index";
 
 const A = "00000000-0000-4000-8000-00000000000a";
 const B = "00000000-0000-4000-8000-00000000000b";

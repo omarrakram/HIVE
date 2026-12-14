@@ -43,7 +43,6 @@ export const ALLOWED_FILE_TYPES = [
   "text/x-python",
   "text/javascript",
   "application/x-yaml",
-  "text/html",
 ] as const;
 
 // ───────────────────────────── Identity ─────────────────────────────
