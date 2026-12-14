@@ -23,7 +23,7 @@ _Last updated: 2026-12-14_
 | Claude Code connection | ✅ **Verified (connection)** | [demos/claude-code.md](docs/demos/claude-code.md) |
 | Docs site (`/docs`), guides, ADRs | ✅ Done | `docs/`, rendered at `/docs` |
 | CI | ✅ Green on GitHub | `.github/workflows/ci.yml`: checks job + live job (local Supabase in Actions, 27 integration tests, Playwright). Run 49198884044 on `3f4ba4e` passed |
-| Production deployment | ⏳ Blocked on credentials | No Vercel/Supabase credentials in the session; the credential request was cancelled and Remote Control offers no usable folder. Steps: [docs/deployment.md](docs/deployment.md) |
+| Production deployment | ⏳ Ready, blocked on credentials | `scripts/deploy.sh` (free-plan guard) + [docs/deployment.md](docs/deployment.md); cross-provider runbook in [docs/cross-provider-test.md](docs/cross-provider-test.md) |
 | Pull request | ✅ Open | [omarrakram/HIVE#1](https://github.com/omarrakram/HIVE/pull/1) into `main` (created at the first commit) |
 | Repository visibility | ⚠️ Public | Must be made private by the owner; settings changes are blocked for this session |
 
