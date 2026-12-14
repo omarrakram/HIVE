@@ -71,10 +71,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         {mode === "signup" ? (
           <>
             <Field label="Name">
-              <Input name="displayName" autoComplete="name" placeholder="Omar Akram" maxLength={64} />
+              <Input name="displayName" autoComplete="name" placeholder="Maya Chen" maxLength={64} />
             </Field>
-            <Field label="Username" hint="Lowercase, e.g. omar">
-              <Input name="username" required autoComplete="username" placeholder="omar" maxLength={32} pattern="[a-z0-9][a-z0-9_\-]{1,31}" />
+            <Field label="Username" hint="Lowercase, e.g. maya">
+              <Input name="username" required autoComplete="username" placeholder="maya" maxLength={32} pattern="[a-z0-9][a-z0-9_\-]{1,31}" />
             </Field>
           </>
         ) : null}

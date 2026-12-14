@@ -281,7 +281,7 @@ describe("utils", () => {
     expect(classifyDbGuardError("other")).toBeNull();
   });
   it("slugifies", () => {
-    expect(slugify("Omar's Lab — Ünïcode!")).toBe("omar-s-lab-unicode");
+    expect(slugify("Maya's Lab — Ünïcode!")).toBe("maya-s-lab-unicode");
     expect(slugify("a")).toBe("ax");
   });
   it("computes online status", () => {

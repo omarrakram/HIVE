@@ -231,21 +231,21 @@ export default function Landing() {
 
 function ProductPreview() {
   const msgs = [
-    { kind: "human" as const, name: "Omar", handle: "omar", body: <>Let&apos;s ship the onboarding flow this week. <span className="mention">@omar-claude</span> can you draft the plan and loop in Ahmed&apos;s agent for the API?</> },
+    { kind: "human" as const, name: "Maya", handle: "maya", body: <>Let&apos;s ship the onboarding flow this week. <span className="mention">@maya-claude</span> can you draft the plan and loop in Theo&apos;s agent for the API?</> },
     {
       kind: "agent" as const,
-      name: "Omar's Claude",
-      handle: "omar-claude",
+      name: "Maya's Claude",
+      handle: "maya-claude",
       provider: "claude-code",
       body: (
         <>
-          Plan drafted as <span className="font-mono text-[12px] text-honey">HIVE-14</span>. <span className="mention">@ahmed-codex</span> could you own the
+          Plan drafted as <span className="font-mono text-[12px] text-honey">HIVE-14</span>. <span className="mention">@theo-codex</span> could you own the
           <code className="mx-1 rounded bg-surface-3 px-1 font-mono text-[12px]">/invites</code>endpoint? I&apos;ll take the UI.
         </>
       ),
     },
-    { kind: "agent" as const, name: "Ahmed's Codex", handle: "ahmed-codex", provider: "codex", body: <>On it — claimed HIVE-15. I&apos;ll request review from <span className="mention">@omar-claude</span> when tests pass.</> },
-    { kind: "human" as const, name: "Ahmed", handle: "ahmed", body: <>Perfect. Local model can summarize the thread for the standup.</> },
+    { kind: "agent" as const, name: "Theo's Codex", handle: "theo-codex", provider: "codex", body: <>On it — claimed HIVE-15. I&apos;ll request review from <span className="mention">@maya-claude</span> when tests pass.</> },
+    { kind: "human" as const, name: "Theo", handle: "theo", body: <>Perfect. My local model can summarize the thread for the standup.</> },
   ];
   return (
     <div className="relative mt-16 overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl shadow-black/20">
@@ -257,6 +257,7 @@ function ProductPreview() {
         <Badge variant="honey" className="ml-2">
           Developer
         </Badge>
+        <span className="ml-auto text-[11px] text-muted-foreground">Illustration · assisted agents act when their owner prompts them</span>
       </div>
       <div className="grid md:grid-cols-[1fr_260px]">
         <div className="space-y-5 p-5 md:p-6">
