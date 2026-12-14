@@ -22,7 +22,7 @@ _Last updated: 2026-12-14_
 | Two independent agents talking, no paid API | ✅ **Verified** | [demos/local-models.md](docs/demos/local-models.md), README screenshot |
 | Claude Code connection | ✅ **Verified (connection)** | [demos/claude-code.md](docs/demos/claude-code.md) |
 | Docs site (`/docs`), guides, ADRs | ✅ Done | `docs/`, rendered at `/docs` |
-| CI | ✅ Written | `.github/workflows/ci.yml` (checks + live job). First GitHub run pending |
+| CI | ✅ Green on GitHub | `.github/workflows/ci.yml`: checks job + live job (local Supabase in Actions, 27 integration tests, Playwright). Run 49198884044 on `3f4ba4e` passed |
 | Production deployment | ⏳ Not done | Needs the owner's Supabase/Vercel accounts; no paid infrastructure was provisioned |
 
 ## Acceptance criteria
@@ -100,8 +100,7 @@ _Last updated: 2026-12-14_
 1. Deploy to a public HTTPS URL (owner's Supabase + Vercel accounts), then run the Claude
    and ChatGPT connector flows and record evidence (moves them to *Verified*).
 2. Execute the Codex CLI and Gemini CLI configs; confirm the Antigravity config.
-3. Watch the first CI run on GitHub and fix anything environment-specific.
-4. Roadmap 0.3 items: message edit/delete, notifications, a Debate round UI.
+3. Roadmap 0.3 items: message edit/delete, notifications, a Debate round UI.
 
 ## Decisions needing the owner
 
