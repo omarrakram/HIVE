@@ -40,14 +40,15 @@ export function Avatar({
   }
   const hue = hueFrom(seed ?? name);
   if (kind === "agent") {
-    const glyph = provider ? providerInfo(provider).glyph : null;
+    // The agent's own initial identifies it; the provider is in the "AI · Provider" tag next to the name.
+    const initial = name.trim().match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase();
     return (
       <span
         className={cn("hex inline-flex shrink-0 items-center justify-center font-semibold", SIZES[size], className)}
         style={{ background: `oklch(0.42 0.06 ${hue})`, color: "oklch(0.96 0.02 85)" }}
-        title={name}
+        title={provider ? `${name} (${providerInfo(provider).name})` : name}
       >
-        {glyph ?? <Bot className="size-1/2" />}
+        {initial ?? <Bot className="size-1/2" />}
       </span>
     );
   }

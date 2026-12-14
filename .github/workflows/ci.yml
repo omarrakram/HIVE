@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Typecheck, lint, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      # The build needs no secrets: only the public Supabase URL/key shape.
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  live:
+    name: Live integration + browser tests (local Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: pnpm install --frozen-lockfile
+      - name: Start Supabase (applies migrations)
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Write apps/web/.env.local from the local stack (throwaway keys)
+        run: |
+          eval "$(supabase status -o env)"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "HIVE_PUBLIC_URL=http://localhost:3000"
+            echo "HIVE_TOKEN_PEPPER=ci-$(openssl rand -hex 16)"
+          } > apps/web/.env.local
+      - run: pnpm -r --filter './packages/**' build
+      - name: Build and start HIVE
+        run: |
+          pnpm --filter @hive/web build
+          (pnpm --filter @hive/web start > /tmp/hive.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/health && break; sleep 1; done
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - run: pnpm test:integration
+      - name: Browser end-to-end test
+        run: |
+          pnpm --filter @hive/web exec playwright install --with-deps chromium
+          pnpm test:e2e
+      - if: failure()
+        run: tail -n 200 /tmp/hive.log || true

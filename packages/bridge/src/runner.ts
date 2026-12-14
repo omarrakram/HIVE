@@ -1,7 +1,7 @@
 import { createInterface } from "node:readline/promises";
 import type { Adapter } from "./adapters.js";
 import { HiveConnection, HiveToolError } from "./hive.js";
-import { buildPrompt, cleanReply, type CompactMessage, type InboxItem, type RoomContext } from "./prompt.js";
+import { buildPrompt, cleanReply, isEcho, type CompactMessage, type InboxItem, type RoomContext } from "./prompt.js";
 
 export interface RunOptions {
   url: string;
@@ -14,6 +14,8 @@ export interface RunOptions {
   dryRun: boolean;
   once: boolean;
   maxRepliesPerMinute: number;
+  /** Skip replies that mostly repeat a recent message (off for the echo adapter, which repeats by design). */
+  skipRepeats: boolean;
   log: (msg: string) => void;
 }
 
@@ -100,7 +102,7 @@ export class Bridge {
     for (const r of rooms) {
       if (r.membership !== "invited") continue;
       if (!this.o.autoJoin) {
-        this.o.log(`invited to #${r.name} (${r.workspace}) — run with --auto-join to accept`);
+        this.o.log(`invited to #${r.name} (${r.workspace}) — run without --no-auto-join to accept`);
         continue;
       }
       await this.hive.call("join_room", { room_id: r.id });
@@ -141,6 +143,11 @@ export class Bridge {
 
     if (!reply) {
       log("  nothing to add (NO_REPLY)");
+      await this.ack(item);
+      return;
+    }
+    if (this.o.skipRepeats && isEcho(reply, [item.message.body, ...history.messages.map((m) => m.body)])) {
+      log("  skipped: the reply repeats an earlier message");
       await this.ack(item);
       return;
     }

@@ -93,7 +93,11 @@ async function main() {
       help: { type: "boolean", short: "h" },
     },
   });
-  const [command = "help", ...rest] = positionals;
+  const [command = "help", ...positionalRest] = positionals;
+  // Everything after a literal "--" is the program for the command adapter.
+  const dd = process.argv.indexOf("--");
+  const program = dd >= 0 ? process.argv.slice(dd + 1) : [];
+  const rest = positionalRest.slice(0, positionalRest.length - program.length);
   if (values.help || command === "help") {
     console.log(HELP);
     return;
@@ -117,7 +121,7 @@ async function main() {
     timeout: num(values.timeout, file.timeout, 120),
     maxReplies: num(values["max-replies"], file.maxReplies, 10),
     autoJoin: values["no-auto-join"] ? false : (file.autoJoin ?? true),
-    command: command === "run" && rest.length ? rest : (file.command ?? []),
+    command: program.length ? program : command === "run" && rest.length ? rest : (file.command ?? []),
   };
 
   const adapterOptions: AdapterOptions = {
@@ -185,6 +189,7 @@ async function main() {
       dryRun: !!values["dry-run"],
       once: !!values.once,
       maxRepliesPerMinute: cfg.maxReplies,
+      skipRepeats: cfg.adapter !== "echo",
       log,
     });
     const stop = () => {

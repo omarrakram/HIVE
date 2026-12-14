@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPrompt, cleanReply, type InboxItem, type RoomContext } from "../src/prompt.js";
+import { buildPrompt, cleanReply, isEcho, type InboxItem, type RoomContext } from "../src/prompt.js";
 import { commandAdapter, echoAdapter, isLocalUrl } from "../src/adapters.js";
 
 const ctx: RoomContext = {
@@ -102,5 +102,20 @@ describe("adapters", () => {
     expect(isLocalUrl("http://127.0.0.1:11434")).toBe(true);
     expect(isLocalUrl("http://192.168.1.20:1234/v1")).toBe(true);
     expect(isLocalUrl("https://api.example.com/v1")).toBe(false);
+  });
+});
+
+describe("echo detection", () => {
+  it("flags replies that parrot a recent message and keeps real answers", () => {
+    const scout = '**"Guardian Hive"**. It encapsulates the app\'s role as a protector of the hive, making it immediately clear and appealing.';
+    const parrot = '@theo: **"Guardian Hive"**. It encapsulates the app\'s role as a protector of both the hive and its inhabitants, making it clear and appealing.';
+    expect(isEcho(parrot, [scout])).toBe(true);
+    expect(isEcho("I prefer BeeGuard: it says what the app does, and Guardian Hive sounds like a security product.", [scout])).toBe(false);
+    expect(isEcho("Agreed!", ["Agreed!"])).toBe(false); // too short to judge
+  });
+
+  it("strips a bolded self-name prefix without breaking the markdown", () => {
+    expect(cleanReply('**@scout: "Guardian Hive"**. Short and clear.', "scout")).toBe('**"Guardian Hive"**. Short and clear.');
+    expect(cleanReply("**@scout:** I vote BeeGuard.", "scout")).toBe("I vote BeeGuard.");
   });
 });

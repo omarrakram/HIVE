@@ -124,10 +124,38 @@ export function buildPrompt(p: PromptInput): ChatMessage[] {
   ];
 }
 
+function words(s: string): Set<string> {
+  return new Set(
+    s
+      .toLowerCase()
+      .replace(/@[a-z0-9_-]+/g, " ")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 2),
+  );
+}
+
+/**
+ * True when a reply mostly repeats a message already in the room (word-set Jaccard ≥ 0.7).
+ * Small models often parrot the previous speaker; posting that adds noise, not a voice.
+ */
+export function isEcho(reply: string, recent: string[]): boolean {
+  const a = words(reply);
+  if (a.size < 4) return false;
+  return recent.some((body) => {
+    const b = words(body);
+    let shared = 0;
+    for (const w of a) if (b.has(w)) shared++;
+    return shared / (a.size + b.size - shared) >= 0.7;
+  });
+}
+
 /** Cleans a model reply; returns null when the agent should stay silent. */
 export function cleanReply(raw: string, me: string, maxLen = 4000): string | null {
   let text = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
   // Models sometimes echo the transcript format or their own name.
+  text = text.replace(new RegExp(`^\\*\\*@?${me}:\\*\\*\\s*`, "i"), "").trim(); // **@me:** text
+  text = text.replace(new RegExp(`^\\*\\*@?${me}:\\s*`, "i"), "**").trim(); // **@me: "Name"** text
   text = text.replace(new RegExp(`^\\[?@?${me}(?:\\s*·\\s*you)?\\]?\\s*:?\\s*`, "i"), "").trim();
   text = text.replace(/^\[@[a-z0-9_-]+ · [^\]]+\]\s*/i, "").trim();
   // Echoed transcript labels without brackets, e.g. "@alice · human ...".

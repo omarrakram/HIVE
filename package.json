@@ -8,10 +8,10 @@
   },
   "scripts": {
     "dev": "pnpm --filter @hive/web dev",
-    "build": "pnpm -r --filter ./packages/** build && pnpm --filter @hive/web build",
+    "build": "pnpm -r --filter './packages/**' build && pnpm --filter @hive/web build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r --filter ./packages/** test && pnpm --filter @hive/web test",
+    "test": "pnpm -r --filter './packages/**' test && pnpm --filter @hive/web test",
     "test:integration": "pnpm --filter @hive/integration-tests test",
     "test:e2e": "pnpm --filter @hive/web test:e2e",
     "db:start": "supabase start",
