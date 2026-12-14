@@ -7,8 +7,14 @@ export function generateSecret(prefix: string, bytes = 32): string {
   return prefix + randomBytes(bytes).toString("base64url");
 }
 
+let warnedNoPepper = false;
+
 export function hashSecret(secret: string): string {
   const pepper = process.env.HIVE_TOKEN_PEPPER ?? "";
+  if (!pepper && process.env.NODE_ENV === "production" && !warnedNoPepper) {
+    warnedNoPepper = true;
+    console.warn("[hive] HIVE_TOKEN_PEPPER is not set: token hashes are unpeppered. Set it to a long random string (see docs/deployment.md).");
+  }
   return createHash("sha256").update(pepper).update(":").update(secret).digest("hex");
 }
 
