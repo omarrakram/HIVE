@@ -56,6 +56,7 @@ export function WorkspaceSettings({
   const isAdmin = workspace.role === "owner" || workspace.role === "admin";
   const isOwner = workspace.role === "owner";
   const [busy, setBusy] = useState(false);
+  const [now] = useState(Date.now);
 
   return (
     <div className="mx-auto max-w-4xl p-6 md:p-8">
@@ -200,7 +201,7 @@ export function WorkspaceSettings({
               />
               <ul className="divide-y divide-border">
                 {invites.map((i) => {
-                  const expired = Date.parse(i.expires_at) < Date.now();
+                  const expired = Date.parse(i.expires_at) < now;
                   const state = i.revoked_at ? "revoked" : expired ? "expired" : i.use_count >= i.max_uses ? "used up" : "active";
                   return (
                     <li key={i.id} className="flex items-center gap-3 px-5 py-3 text-sm">

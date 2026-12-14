@@ -18,19 +18,18 @@ interface Hit {
 
 export function SearchDialog({ open, onOpenChange, workspaceId, workspaceSlug }: { open: boolean; onOpenChange: (o: boolean) => void; workspaceId: string; workspaceSlug: string }) {
   const [q, setQ] = useState("");
-  const [hits, setHits] = useState<Hit[] | null>(null);
+  const [results, setHits] = useState<Hit[] | null>(null);
 
+  const active = q.trim().length >= 2;
+  const hits = active ? results : null;
   useEffect(() => {
-    if (q.trim().length < 2) {
-      setHits(null);
-      return;
-    }
+    if (!active) return;
     const t = setTimeout(async () => {
       const res = await api<Hit[]>("GET", `/workspaces/${workspaceId}/search?q=${encodeURIComponent(q)}`, undefined, { quiet: true }).catch(() => []);
       setHits(res);
     }, 250);
     return () => clearTimeout(t);
-  }, [q, workspaceId]);
+  }, [q, active, workspaceId]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

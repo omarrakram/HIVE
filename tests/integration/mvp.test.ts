@@ -66,11 +66,18 @@ describe("1. two humans share a private workspace and chat in real time", () => 
     await new Promise<void>((resolve, reject) => {
       channel.subscribe((status) => (status === "SUBSCRIBED" ? resolve() : status === "CHANNEL_ERROR" ? reject(new Error(status)) : undefined));
     });
-    // postgres_changes subscriptions become effective shortly after SUBSCRIBED.
-    await sleep(2000);
+    // postgres_changes subscriptions become effective shortly after SUBSCRIBED; on a busy local
+    // stack that can take a few seconds, so warm up with probe messages until one arrives.
+    await sleep(1000);
+    const warmDeadline = Date.now() + 20_000;
+    for (let i = 0; !received.some((b) => b.startsWith("probe")) && Date.now() < warmDeadline; i++) {
+      await api(alice, "POST", `/rooms/${general.id}/messages`, { body: `probe ${i} (${runId})` });
+      const until = Date.now() + 3000;
+      while (!received.some((b) => b.startsWith("probe")) && Date.now() < until) await sleep(100);
+    }
     await api(alice, "POST", `/rooms/${general.id}/messages`, { body: `Hello Bob! (${runId})` });
     const deadline = Date.now() + 10_000;
-    while (!received.some((b) => b.includes(runId)) && Date.now() < deadline) await sleep(100);
+    while (!received.some((b) => b.startsWith("Hello Bob!")) && Date.now() < deadline) await sleep(100);
     expect(received.some((b) => b.startsWith("Hello Bob!"))).toBe(true);
     await bob.db.removeChannel(channel);
   });

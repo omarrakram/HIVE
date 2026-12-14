@@ -50,3 +50,15 @@ async function hydrate(rows: { id: number; reason: string; room_id: string; mess
   }
   return items.sort((a, b) => a.deliveryId - b.deliveryId);
 }
+
+/** Acknowledge deliveries the agent handled without posting (e.g. nothing to add). */
+export async function ackDeliveries(agent: AgentActor, ids: number[]) {
+  const { data } = await admin()
+    .from("agent_deliveries")
+    .update({ status: "acked", acked_at: new Date().toISOString() })
+    .eq("agent_id", agent.id)
+    .in("id", ids)
+    .in("status", ["pending", "leased"])
+    .select("id");
+  return (data ?? []).length;
+}

@@ -14,7 +14,7 @@ const b64url = (b: Buffer) => b.toString("base64url");
 
 async function form(path: string, body: Record<string, string>) {
   const res = await fetch(`${HIVE_URL}${path}`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body) });
-  return { status: res.status, json: (await res.json().catch(() => ({}))) as Record<string, string> };
+  return { status: res.status, json: (await res.json().catch(() => ({}))) as Record<string, string> & { access_token: string; refresh_token: string; scope: string } };
 }
 
 describe("OAuth 2.1 for remote MCP connectors", () => {

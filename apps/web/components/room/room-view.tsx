@@ -1,6 +1,6 @@
 "use client";
 import { ArrowDown, Brain, Hash, ListChecks, Lock, PanelRightClose, Pause, Search, Settings2, Users } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import type { RoomSettings } from "@hive/protocol";
 import { browserClient } from "@/lib/supabase/browser";
@@ -30,6 +30,13 @@ function mergeMessages(prev: ChatMessage[], incoming: ChatMessage[]) {
   return sortBySeq([...byId.values()]);
 }
 
+const WIDE = "(min-width: 1280px)";
+function subscribeWide(onChange: () => void) {
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
 export function RoomView(props: {
   me: { id: string; handle: string; displayName: string };
   workspace: { id: string; slug: string; name: string; role: string };
@@ -50,7 +57,10 @@ export function RoomView(props: {
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [thread, setThread] = useState<ChatMessage | null>(null);
   const [threadVersion, setThreadVersion] = useState(0);
-  const [panel, setPanel] = useState<PanelTab | null>(null);
+  // undefined = the user has not chosen yet: open the panel by default on wide screens.
+  const [panelChoice, setPanel] = useState<PanelTab | null | undefined>(undefined);
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
+  const panel = panelChoice === undefined ? (wide ? "people" : null) : panelChoice;
   const [versions, setVersions] = useState({ tasks: 0, memory: 0 });
   const [online, setOnline] = useState<Set<string>>(new Set([me.id]));
   const [atBottom, setAtBottom] = useState(true);
@@ -58,17 +68,15 @@ export function RoomView(props: {
   const [searchOpen, setSearchOpen] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Latest values for realtime callbacks, which outlive a single render.
   const messagesRef = useRef(messages);
-  messagesRef.current = messages;
   const threadRef = useRef(thread);
-  threadRef.current = thread;
   const atBottomRef = useRef(atBottom);
-  atBottomRef.current = atBottom;
-
-  // Open the side panel by default on wide screens.
-  useEffect(() => {
-    if (window.matchMedia("(min-width: 1280px)").matches) setPanel("people");
-  }, []);
+  useLayoutEffect(() => {
+    messagesRef.current = messages;
+    threadRef.current = thread;
+    atBottomRef.current = atBottom;
+  });
 
   const known = useMemo(() => new Set(participants.map((p) => p.handle)), [participants]);
   const byAuthor = useMemo(() => new Map(participants.map((p) => [p.id, p])), [participants]);
@@ -80,7 +88,10 @@ export function RoomView(props: {
     setUnseen(0);
   }, []);
 
-  useEffect(() => scrollToBottom(), [scrollToBottom]);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight });
+  }, []);
 
   // ── Fetching ────────────────────────────────────────────────
   const fetching = useRef(false);
@@ -298,7 +309,7 @@ export function RoomView(props: {
                   variant="subtle"
                   size="icon"
                   className={cn(panel === tab && "bg-surface-2 text-honey")}
-                  onClick={() => setPanel((p) => (p === tab ? null : tab))}
+                  onClick={() => setPanel(panel === tab ? null : tab)}
                   aria-label={label}
                   aria-pressed={panel === tab}
                 >

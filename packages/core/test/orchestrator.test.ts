@@ -78,12 +78,12 @@ describe("planDeliveries", () => {
     expect(plan.deliveries.map((d) => [d.agentId, d.reason])).toEqual([[B, "reply"]]);
   });
 
-  it("broadcasts human messages in debate mode but not agent messages", () => {
-    const debate = resolveRoomSettings("debate", {});
-    const human = planDeliveries({ settings: debate, message: msg(), agents: [agent(A), agent(B)], chainDeliveryCounts: {} });
+  it("broadcasts human messages in boardroom mode but not agent messages", () => {
+    const boardroom = resolveRoomSettings("boardroom", {});
+    const human = planDeliveries({ settings: boardroom, message: msg(), agents: [agent(A), agent(B)], chainDeliveryCounts: {} });
     expect(human.deliveries.map((d) => d.agentId)).toEqual([A, B]);
     const fromAgent = planDeliveries({
-      settings: debate,
+      settings: boardroom,
       message: msg({ authorId: A, authorKind: "agent", agentStreak: 1 }),
       agents: [agent(A), agent(B)],
       chainDeliveryCounts: {},
@@ -210,9 +210,64 @@ describe("planDeliveries", () => {
   });
 });
 
+describe("debate mode: agents hear each other", () => {
+  const debate = resolveRoomSettings("debate", {});
+
+  it("delivers an agent's message to the other agents without a mention", () => {
+    const plan = planDeliveries({
+      settings: debate,
+      message: msg({ authorId: A, authorKind: "agent", agentStreak: 1 }),
+      agents: [agent(A), agent(B), agent(C)],
+      chainDeliveryCounts: {},
+    });
+    expect(plan.deliveries).toEqual([
+      { agentId: B, reason: "broadcast", triggeredByAgent: true },
+      { agentId: C, reason: "broadcast", triggeredByAgent: true },
+    ]);
+  });
+
+  it("is off in group chat", () => {
+    const plan = planDeliveries({
+      settings: resolveRoomSettings("group", {}),
+      message: msg({ authorId: A, authorKind: "agent", agentStreak: 1 }),
+      agents: [agent(A), agent(B)],
+      chainDeliveryCounts: {},
+    });
+    expect(plan.deliveries).toEqual([]);
+  });
+
+  it("a three-agent debate still terminates", () => {
+    // Every agent answers every delivery it gets. Worst case: no human ever speaks again.
+    const counts: Record<string, number> = {};
+    const queue: { by: string }[] = [{ by: A }];
+    let streak = 0;
+    let posts = 0;
+    while (queue.length && posts < 1000) {
+      const { by } = queue.shift()!;
+      streak += 1;
+      if (streak > debate.maxAgentTurns) break; // the database refuses the post
+      posts += 1;
+      const plan = planDeliveries({
+        settings: debate,
+        message: msg({ id: `m${posts}`, authorId: by, authorKind: "agent", agentStreak: streak }),
+        agents: [agent(A), agent(B), agent(C)],
+        chainDeliveryCounts: counts,
+      });
+      for (const d of plan.deliveries) {
+        counts[d.agentId] = (counts[d.agentId] ?? 0) + 1;
+        queue.push({ by: d.agentId });
+      }
+    }
+    expect(posts).toBeLessThanOrEqual(debate.maxAgentTurns);
+    for (const id of [A, B, C]) expect(counts[id] ?? 0).toBeLessThanOrEqual(debate.maxAgentRepliesPerChain);
+  });
+});
+
 describe("room settings", () => {
   it("applies mode defaults and clamps unknown input", () => {
     expect(resolveRoomSettings("debate", {}).broadcastHumanMessages).toBe(true);
+    expect(resolveRoomSettings("debate", {}).broadcastAgentMessages).toBe(true);
+    expect(resolveRoomSettings("group", {}).broadcastAgentMessages).toBe(false);
     expect(resolveRoomSettings("group", { maxAgentTurns: 3 }).maxAgentTurns).toBe(3);
     expect(resolveRoomSettings("group", { maxAgentTurns: 9999 }).maxAgentTurns).toBe(6);
     expect(resolveRoomSettings("group", "garbage").maxAgentTurns).toBe(6);

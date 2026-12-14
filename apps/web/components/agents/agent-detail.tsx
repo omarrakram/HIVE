@@ -52,6 +52,7 @@ export function AgentDetail({ agent, activity, baseUrl }: { agent: Agent; activi
   const info = providerInfo(agent.provider);
   const [newToken, setNewToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [now] = useState(Date.now);
   const refresh = () => router.refresh();
 
   async function save(e: React.FormEvent<HTMLFormElement>) {
@@ -83,7 +84,7 @@ export function AgentDetail({ agent, activity, baseUrl }: { agent: Agent; activi
     refresh();
   }
 
-  const liveTokens = agent.tokens.filter((t) => !t.revoked_at && (!t.expires_at || Date.parse(t.expires_at) > Date.now()));
+  const liveTokens = agent.tokens.filter((t) => !t.revoked_at && (!t.expires_at || Date.parse(t.expires_at) > now));
   const pastTokens = agent.tokens.filter((t) => !liveTokens.includes(t));
 
   return (

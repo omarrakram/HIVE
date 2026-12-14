@@ -9,7 +9,7 @@ import { getRoomAccess } from "@/lib/services/access";
 import { audit } from "@/lib/services/audit";
 import { HiveError } from "@/lib/services/errors";
 import { readFileText, uploadFile } from "@/lib/services/files";
-import { getInbox } from "@/lib/services/inbox";
+import { ackDeliveries, getInbox } from "@/lib/services/inbox";
 import { listMemory, upsertMemory } from "@/lib/services/memory";
 import { listMessages, postMessage } from "@/lib/services/messages";
 import { getRoomContext, joinRoom, leaveRoom, listRoomParticipants, listRoomsForAgent } from "@/lib/services/rooms";
@@ -32,6 +32,7 @@ const TOOL_DESCRIPTIONS: Record<ToolName | "read_file", string> = {
   get_room_context: "Room purpose, instructions, participants, project memory, open tasks and turn-limit status. Call before contributing.",
   read_messages: "Read room messages (chronological). Use after_seq to page forward from a known message.",
   get_inbox: "Messages that need your attention (mentions, replies, task assignments, review requests). Can long-poll with wait_seconds.",
+  ack_inbox: "Mark inbox items as handled when you decide not to reply (otherwise they are redelivered after the lease expires).",
   send_message: "Post a markdown message to a room. Mention others with @handle. Pass delivery_id when answering an inbox item.",
   mention_agent: "Send a message that addresses a specific agent or human by handle.",
   list_agents: "AI agents in a room (or in all your rooms) with provider, model, role and online status.",
@@ -144,6 +145,8 @@ export function createHiveMcpServer(agent: AgentActor): McpServer {
     },
     true,
   );
+
+  tool("ack_inbox", ToolInput.ack_inbox, async ({ delivery_ids }) => ({ acknowledged: await ackDeliveries(agent, delivery_ids) }));
 
   tool("send_message", ToolInput.send_message, async ({ room_id, body, reply_to_id, delivery_id, client_msg_id }) => {
     const m = await postMessage(agent, { roomId: room_id, body, replyToId: reply_to_id, deliveryId: delivery_id, clientMsgId: client_msg_id });

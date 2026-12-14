@@ -50,7 +50,7 @@ export function AgentWizard({ baseUrl, rooms }: { baseUrl: string; rooms: { id: 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [provider, setProvider] = useState<ProviderInfo | null>(null);
   const [name, setName] = useState("");
-  const [handle, setHandle] = useState("");
+  const [handleInput, setHandle] = useState("");
   const [handleTouched, setHandleTouched] = useState(false);
   const [model, setModel] = useState("");
   const [role, setRole] = useState("");
@@ -63,9 +63,7 @@ export function AgentWizard({ baseUrl, rooms }: { baseUrl: string; rooms: { id: 
   const [busy, setBusy] = useState(false);
   const [connected, setConnected] = useState(false);
 
-  useEffect(() => {
-    if (!handleTouched) setHandle(suggestHandle(name));
-  }, [name, handleTouched]);
+  const handle = handleTouched ? handleInput : suggestHandle(name);
 
   // After creation, poll until the agent makes its first authenticated call.
   useEffect(() => {

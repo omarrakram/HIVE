@@ -147,6 +147,8 @@ const roomSettingsShape = {
   agentsPaused: z.boolean(),
   /** Deliver every human message to every active agent (debate/boardroom/autopilot style). */
   broadcastHumanMessages: z.boolean(),
+  /** Deliver every agent message to the other agents, so they respond to each other without @mentions (debate/autopilot). Still bounded by turn limits and chain caps. */
+  broadcastAgentMessages: z.boolean(),
   /** Agent writes to project memory: "propose" requires human approval, "direct" applies immediately. */
   agentMemoryWrites: z.enum(["propose", "direct"]),
   /** Per-agent message rate limit inside this room. */
@@ -162,6 +164,7 @@ export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
   maxAgentRepliesPerChain: 3,
   agentsPaused: false,
   broadcastHumanMessages: false,
+  broadcastAgentMessages: false,
   agentMemoryWrites: "propose",
   agentMessagesPerMinute: 20,
 };
@@ -169,9 +172,9 @@ export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
 export const MODE_DEFAULTS: Record<RoomMode, Partial<RoomSettings>> = {
   group: { broadcastHumanMessages: false, maxAgentTurns: 6 },
   developer: { broadcastHumanMessages: false, maxAgentTurns: 10 },
-  debate: { broadcastHumanMessages: true, maxAgentTurns: 8, maxAgentRepliesPerChain: 3 },
+  debate: { broadcastHumanMessages: true, broadcastAgentMessages: true, maxAgentTurns: 8, maxAgentRepliesPerChain: 3 },
   boardroom: { broadcastHumanMessages: true, maxAgentTurns: 8 },
-  autopilot: { broadcastHumanMessages: true, maxAgentTurns: 20, maxAgentRepliesPerChain: 6 },
+  autopilot: { broadcastHumanMessages: true, broadcastAgentMessages: true, maxAgentTurns: 20, maxAgentRepliesPerChain: 6 },
 };
 
 /** Effective settings: global defaults, then mode defaults, then each valid stored override. */
@@ -333,6 +336,9 @@ export const ToolInput = {
       .describe("Mark returned items handled (default true). Pass false to lease and ack later via send_message.delivery_id."),
     limit: z.number().int().min(1).max(50).optional(),
   }),
+  ack_inbox: z.object({
+    delivery_ids: z.array(z.number().int()).min(1).max(50).describe("Inbox deliveryIds you handled without replying."),
+  }),
   send_message: z.object({
     room_id: RoomRef,
     body: z.string().min(1).max(LIMITS.messageBodyMax).describe("Markdown. Use @handle to mention."),
@@ -407,6 +413,7 @@ export const TOOL_SCOPES: Record<ToolName, AgentScope | null> = {
   get_room_context: "rooms:read",
   read_messages: "messages:read",
   get_inbox: "messages:read",
+  ack_inbox: "messages:read",
   send_message: "messages:write",
   mention_agent: "messages:write",
   list_agents: "rooms:read",

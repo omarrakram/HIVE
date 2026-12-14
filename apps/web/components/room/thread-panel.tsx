@@ -27,17 +27,24 @@ export function ThreadPanel({
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  const load = useCallback(async () => {
-    const res = await api<{ messages: ChatMessage[] }>("GET", `/rooms/${roomId}/messages?thread=${root.id}&limit=200`, undefined, { quiet: true }).catch(() => null);
-    if (res) {
-      setMessages(res.messages);
-      requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: "end" }));
-    }
-  }, [roomId, root.id]);
+  const fetchThread = useCallback(
+    () => api<{ messages: ChatMessage[] }>("GET", `/rooms/${roomId}/messages?thread=${root.id}&limit=200`, undefined, { quiet: true }).catch(() => null),
+    [roomId, root.id],
+  );
+  const show = useCallback((res: { messages: ChatMessage[] } | null) => {
+    if (!res) return;
+    setMessages(res.messages);
+    requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: "end" }));
+  }, []);
+  const load = useCallback(async () => show(await fetchThread()), [fetchThread, show]);
 
   useEffect(() => {
-    void load();
-  }, [load, version]);
+    let alive = true;
+    void fetchThread().then((res) => alive && show(res));
+    return () => {
+      alive = false;
+    };
+  }, [fetchThread, show, version]);
 
   async function send({ body, file }: ComposerSubmit) {
     if (file) {

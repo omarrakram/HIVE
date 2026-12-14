@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { BookOpen, Bot, Check, ChevronsUpDown, Hash, LayoutGrid, ListChecks, Lock, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/brand/avatar";
@@ -18,16 +18,26 @@ export interface ShellWorkspace {
   rooms: { id: string; name: string; mode: string; isPrivate: boolean }[];
 }
 
+const LAST_WORKSPACE_KEY = "hive:last-workspace";
+function subscribeStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
 export function AppShell({ human, workspaces, children }: { human: { id: string; handle: string; displayName: string }; workspaces: ShellWorkspace[]; children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const slugFromPath = pathname.match(/^\/app\/w\/([^/]+)/)?.[1];
-  const [lastSlug, setLastSlug] = useState<string | null>(null);
+  const lastSlug = useSyncExternalStore(subscribeStorage, () => localStorage.getItem(LAST_WORKSPACE_KEY), () => null);
   useEffect(() => {
-    if (slugFromPath) localStorage.setItem("hive:last-workspace", slugFromPath);
-    else setLastSlug(localStorage.getItem("hive:last-workspace"));
+    if (slugFromPath) localStorage.setItem(LAST_WORKSPACE_KEY, slugFromPath);
   }, [slugFromPath]);
-  useEffect(() => setOpen(false), [pathname]);
+  // Close the mobile drawer whenever the route changes.
+  const [drawerPath, setDrawerPath] = useState(pathname);
+  if (drawerPath !== pathname) {
+    setDrawerPath(pathname);
+    setOpen(false);
+  }
 
   const current = workspaces.find((w) => w.slug === (slugFromPath ?? lastSlug)) ?? workspaces[0];
 

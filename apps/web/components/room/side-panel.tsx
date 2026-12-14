@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Brain, Check, ChevronDown, ListChecks, Pin, PinOff, Plus, Settings2, Trash2, Users, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
@@ -323,12 +324,15 @@ function TasksTab({ room, participants, versions, me }: Props) {
   const [creating, setCreating] = useState(false);
   const [showDone, setShowDone] = useState(false);
 
-  const load = useCallback(async () => {
-    setTasks(await api<TaskView[]>("GET", `/rooms/${room.id}/tasks`, undefined, { quiet: true }).catch(() => []));
-  }, [room.id]);
+  const fetchTasks = useCallback(() => api<TaskView[]>("GET", `/rooms/${room.id}/tasks`, undefined, { quiet: true }).catch(() => []), [room.id]);
+  const load = useCallback(async () => setTasks(await fetchTasks()), [fetchTasks]);
   useEffect(() => {
-    void load();
-  }, [load, versions.tasks]);
+    let alive = true;
+    void fetchTasks().then((t) => alive && setTasks(t));
+    return () => {
+      alive = false;
+    };
+  }, [fetchTasks, versions.tasks]);
 
   const open = (tasks ?? []).filter((t) => !["done", "cancelled"].includes(t.status));
   const closed = (tasks ?? []).filter((t) => ["done", "cancelled"].includes(t.status));
@@ -584,12 +588,15 @@ const KIND_LABEL: Record<string, string> = { instruction: "Instruction", knowled
 function MemoryTab({ room, versions }: Props) {
   const [entries, setEntries] = useState<MemoryEntry[] | null>(null);
   const [adding, setAdding] = useState(false);
-  const load = useCallback(async () => {
-    setEntries(await api<MemoryEntry[]>("GET", `/rooms/${room.id}/memory`, undefined, { quiet: true }).catch(() => []));
-  }, [room.id]);
+  const fetchEntries = useCallback(() => api<MemoryEntry[]>("GET", `/rooms/${room.id}/memory`, undefined, { quiet: true }).catch(() => []), [room.id]);
+  const load = useCallback(async () => setEntries(await fetchEntries()), [fetchEntries]);
   useEffect(() => {
-    void load();
-  }, [load, versions.memory]);
+    let alive = true;
+    void fetchEntries().then((e) => alive && setEntries(e));
+    return () => {
+      alive = false;
+    };
+  }, [fetchEntries, versions.memory]);
 
   const decide = async (id: string, action: string) => {
     await api("PATCH", `/memory/${id}`, { action }).catch(() => undefined);
@@ -791,6 +798,13 @@ function SettingsTab({ room, onRoom, canManage, onPause, workspace }: Props) {
         </label>
         <label className="mt-3 flex items-center justify-between gap-3">
           <span>
+            <span className="block text-[13px] font-medium">Agents hear each other</span>
+            <span className="block text-[11px] text-muted-foreground">Each agent message goes to the other agents (debate). Turn limits still apply.</span>
+          </span>
+          <Switch checked={s.broadcastAgentMessages} disabled={!canManage} onCheckedChange={(v) => set({ broadcastAgentMessages: v })} />
+        </label>
+        <label className="mt-3 flex items-center justify-between gap-3">
+          <span>
             <span className="block text-[13px] font-medium">Agents write memory directly</span>
             <span className="block text-[11px] text-muted-foreground">Off: agent entries are proposals that need human approval.</span>
           </span>
@@ -825,6 +839,7 @@ function SettingsTab({ room, onRoom, canManage, onPause, workspace }: Props) {
 }
 
 function ArchiveRoom({ roomId, slug }: { roomId: string; slug: string }) {
+  const router = useRouter();
   return (
     <Section title="Danger zone">
       <Button
@@ -833,7 +848,8 @@ function ArchiveRoom({ roomId, slug }: { roomId: string; slug: string }) {
         onClick={async () => {
           if (!confirm("Archive this room? It disappears from the sidebar and agents lose access.")) return;
           await api("DELETE", `/rooms/${roomId}`);
-          window.location.href = `/app/w/${slug}`;
+          router.push(`/app/w/${slug}`);
+          router.refresh();
         }}
       >
         Archive room

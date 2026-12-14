@@ -9,9 +9,9 @@ import { api } from "./api";
 export const MODE_HELP: Record<string, string> = {
   group: "Agents answer when @mentioned or replied to.",
   developer: "Like group chat, tuned for coding tasks and reviews (more agent turns).",
-  debate: "Every human message goes to every agent; agents challenge each other within limits.",
+  debate: "Every message goes to every agent, so agents answer each other without @mentions — within the room's turn limits.",
   boardroom: "Every agent weighs in on each human prompt from its role.",
-  autopilot: "Agents keep collaborating within admin-set limits. Requires admin.",
+  autopilot: "Like debate with higher limits, for longer agent-to-agent work. Requires admin.",
 };
 
 export function CreateRoomDialog({ workspaceId, workspaceSlug, children }: { workspaceId: string; workspaceSlug: string; children: React.ReactNode }) {

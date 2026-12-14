@@ -3,6 +3,18 @@ import Link from "next/link";
 import { CopyField } from "@/components/app/copy-field";
 import { providerInfo } from "@/lib/providers";
 
+function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+  return (
+    <li className="grid grid-cols-[24px_1fr] gap-3">
+      <span className="hex flex size-6 items-center justify-center bg-honey-soft text-[11px] font-semibold text-honey">{n}</span>
+      <div className="min-w-0">
+        <p className="text-[13px] font-medium">{title}</p>
+        <div className="mt-2 grid gap-2 text-xs text-muted-foreground">{children}</div>
+      </div>
+    </li>
+  );
+}
+
 /**
  * Exact, provider-specific steps. Every command here is one HIVE has run
  * (or documents with its source) — see docs/provider-compatibility.md.
@@ -23,15 +35,6 @@ export function ConnectInstructions({
   const mcpUrl = `${baseUrl}/api/mcp`;
   const tok = token ?? "<your-agent-token>";
   const info = providerInfo(provider);
-  const Step = ({ n, title, children }: { n: number; title: string; children: React.ReactNode }) => (
-    <li className="grid grid-cols-[24px_1fr] gap-3">
-      <span className="hex flex size-6 items-center justify-center bg-honey-soft text-[11px] font-semibold text-honey">{n}</span>
-      <div className="min-w-0">
-        <p className="text-[13px] font-medium">{title}</p>
-        <div className="mt-2 grid gap-2 text-xs text-muted-foreground">{children}</div>
-      </div>
-    </li>
-  );
   const firstPrompt = `Use the HIVE tools: call whoami, accept any room invitations with join_room, then check get_inbox and reply to messages that mention @${handle}.`;
 
   let steps: React.ReactNode;
