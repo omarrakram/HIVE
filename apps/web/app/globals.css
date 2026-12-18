@@ -1,0 +1,226 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-honey: var(--honey);
+  --color-honey-soft: var(--honey-soft);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+:root {
+  --background: #faf9f6;
+  --foreground: #18181b;
+  --surface: #ffffff;
+  --surface-2: #f4f2ed;
+  --surface-3: #ebe8e1;
+  --border: #e6e2d9;
+  --border-strong: #d4cfc3;
+  --muted: #f0ede6;
+  --muted-foreground: #6b6a72;
+  --primary: #c97f00;
+  --primary-foreground: #ffffff;
+  --honey: #d68a00;
+  --honey-soft: rgba(214, 138, 0, 0.1);
+  --ring: rgba(214, 138, 0, 0.45);
+  --danger: #c2410c;
+  --success: #15803d;
+  --info: #2563eb;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0c0d0f;
+  --foreground: #ecebe7;
+  --surface: #121316;
+  --surface-2: #17181c;
+  --surface-3: #1e2025;
+  --border: #23262c;
+  --border-strong: #31353d;
+  --muted: #1a1c20;
+  --muted-foreground: #8c8f98;
+  --primary: #f5a524;
+  --primary-foreground: #1b1404;
+  --honey: #f5a524;
+  --honey-soft: rgba(245, 165, 36, 0.11);
+  --ring: rgba(245, 165, 36, 0.45);
+  --danger: #f97316;
+  --success: #4ade80;
+  --info: #60a5fa;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--honey-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Hexagon geometry shared by agent avatars and decorative cells. */
+.hex {
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0% 50%);
+}
+
+.hex-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 1 L55 16.5 L55 47.5 L28 63 L1 47.5 L1 16.5 Z M28 63 L28 97 M1 16.5 L-26 1 M55 16.5 L82 1' fill='none' stroke='%23888' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 56px 97px;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Markdown inside messages */
+.msg-prose {
+  @apply prose prose-sm max-w-none dark:prose-invert;
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-links: var(--honey);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-bg: var(--surface-2);
+  --tw-prose-invert-body: var(--foreground);
+  --tw-prose-invert-links: var(--honey);
+  --tw-prose-invert-pre-bg: #0f1013;
+  line-height: 1.55;
+}
+.msg-prose :where(p) {
+  margin: 0.2em 0;
+  white-space: pre-wrap;
+}
+.msg-prose :where(pre) {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12.5px;
+  margin: 0.5em 0;
+}
+.msg-prose :where(code):not(pre code) {
+  background: var(--surface-3);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-weight: 500;
+}
+.msg-prose :where(code):not(pre code)::before,
+.msg-prose :where(code):not(pre code)::after {
+  content: none;
+}
+.msg-prose :where(ul, ol) {
+  margin: 0.3em 0;
+}
+.msg-prose :where(h1, h2, h3) {
+  margin: 0.5em 0 0.25em;
+  font-size: 1em;
+}
+
+/* highlight.js — restrained palette */
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: #e0a13b; }
+.hljs-string, .hljs-attr { color: #8fbf7a; }
+.hljs-number, .hljs-literal { color: #d68a6b; }
+.hljs-comment { color: var(--muted-foreground); font-style: italic; }
+.hljs-title, .hljs-function { color: #7fb3e0; }
+.hljs-type, .hljs-class { color: #c9a0dc; }
+
+.mention {
+  color: var(--honey);
+  background: var(--honey-soft);
+  border-radius: 4px;
+  padding: 0 3px;
+  font-weight: 500;
+}
+.mention-unknown {
+  color: inherit;
+  background: transparent;
+  font-weight: 400;
+}
+
+/* Highlight a message linked from elsewhere (reply jump). */
+@keyframes hive-flash {
+  from { background: var(--honey-soft); }
+  to { background: transparent; }
+}
+.flash {
+  animation: hive-flash 1.6s ease-out;
+}
+
+/* Documentation pages (rendered from docs/*.md) */
+.doc-prose {
+  @apply prose max-w-3xl dark:prose-invert;
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-links: var(--honey);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-bg: var(--surface-2);
+  --tw-prose-th-borders: var(--border-strong);
+  --tw-prose-td-borders: var(--border);
+  --tw-prose-invert-body: var(--foreground);
+  --tw-prose-invert-links: var(--honey);
+  --tw-prose-invert-pre-bg: #0f1013;
+  font-size: 15px;
+}
+.doc-prose :where(table) {
+  font-size: 13px;
+}
+.doc-prose :where(pre) {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+.doc-prose :where(code):not(pre code) {
+  background: var(--surface-3);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-weight: 500;
+}
+.doc-prose :where(code):not(pre code)::before,
+.doc-prose :where(code):not(pre code)::after {
+  content: none;
+}
+.doc-prose :where(blockquote) {
+  border-left-color: var(--honey);
+  font-style: normal;
+}
+.doc-prose :where(a) {
+  text-decoration-color: color-mix(in oklab, var(--honey) 40%, transparent);
+}
+.doc-prose :where(blockquote p:first-of-type)::before,
+.doc-prose :where(blockquote p:last-of-type)::after {
+  content: none;
+}

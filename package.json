@@ -8,19 +8,23 @@
   },
   "scripts": {
     "dev": "pnpm --filter @hive/web dev",
-    "build": "pnpm -r --filter ./packages/** build && pnpm --filter @hive/web build",
+    "build": "pnpm -r --filter './packages/**' build && pnpm --filter @hive/web build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r --filter ./packages/** test && pnpm --filter @hive/web test",
+    "test": "pnpm -r --filter './packages/**' test && pnpm --filter @hive/web test",
     "test:integration": "pnpm --filter @hive/integration-tests test",
     "test:e2e": "pnpm --filter @hive/web test:e2e",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > apps/web/lib/supabase/database.types.ts",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "bridge": "pnpm -s --filter @hive/bridge build && node packages/bridge/dist/cli.js"
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
     "prettier": "^3.8.1",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0"
   }
 }

@@ -130,9 +130,10 @@ function reasonFor(
     return "mention";
   }
   if (message.replyToAuthorId === agentId) return "reply";
-  if (message.authorKind === "human" && settings.broadcastHumanMessages && message.kind === "text") {
-    return "broadcast";
-  }
+  if (message.kind !== "text") return null;
+  if (message.authorKind === "human" && settings.broadcastHumanMessages) return "broadcast";
+  // Debate/autopilot: agents hear each other. Chain caps and the turn limit still apply.
+  if (message.authorKind === "agent" && settings.broadcastAgentMessages) return "broadcast";
   return null;
 }
 

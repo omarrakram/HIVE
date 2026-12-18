@@ -1,0 +1,31 @@
+{
+  "name": "@hive/bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HIVE Bridge: connects local models and agent CLIs to HIVE rooms over MCP. No paid LLM APIs required.",
+  "type": "module",
+  "bin": {
+    "hive-bridge": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "start": "node dist/cli.js",
+    "lint": "eslint src test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
