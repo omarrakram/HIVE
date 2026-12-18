@@ -10,6 +10,8 @@
 #   SUPABASE_REGION         default us-east-1
 #   SUPABASE_PROJECT_REF    reuse an existing project instead of creating one
 #   SUPABASE_DB_PASSWORD    required when reusing a project
+#   HIVE_DEPLOY_STATE       where a new project's ref + DB password are saved
+#                           (default: ~/.hive-deploy-state.env; source it to resume)
 #   VERCEL_SCOPE            team slug, if the project should live in a team
 #
 # Safety: refuses to create a Supabase project unless the organization is on the free
@@ -50,8 +52,11 @@ else
   step "Creating Supabase project '$NAME' in $REGION"
   REF=$("${SB[@]}" projects create "$NAME" --org-id "$SUPABASE_ORG" --db-password "$DB_PASS" --region "$REGION" -o json | json 'v.id ?? v.ref')
   echo "project ref: $REF"
-  echo "Database password (store it in your password manager; it is not saved anywhere):"
-  echo "  $DB_PASS"
+  # Never print the password. Save it so a re-run can resume with the same project.
+  STATE="${HIVE_DEPLOY_STATE:-$HOME/.hive-deploy-state.env}"
+  umask 077
+  printf 'SUPABASE_PROJECT_REF=%s\nSUPABASE_DB_PASSWORD=%s\n' "$REF" "$DB_PASS" >> "$STATE"
+  echo "Project ref and database password saved to $STATE (keep it private; source it to re-run)."
   step "Waiting for the project to become healthy"
   for _ in $(seq 1 60); do
     STATUS=$(sbapi "$SBAPI/projects/$REF" | json 'v.status')
