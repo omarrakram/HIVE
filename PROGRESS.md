@@ -22,7 +22,7 @@ _Last updated: 2026-12-14_
 | Two independent agents talking, no paid API | ✅ **Verified** | [demos/local-models.md](docs/demos/local-models.md), README screenshot |
 | Claude Code connection | ✅ **Verified (connection)** | [demos/claude-code.md](docs/demos/claude-code.md) |
 | Docs site (`/docs`), guides, ADRs | ✅ Done | `docs/`, rendered at `/docs` |
-| CI | ✅ Green on GitHub | `.github/workflows/ci.yml`: checks job + live job (local Supabase in Actions, 27 integration tests, Playwright). Run 49198884044 on `3f4ba4e` passed |
+| CI | ✅ Green on GitHub | `.github/workflows/ci.yml`: checks job + live job (local Supabase in Actions, 27 integration tests, Playwright). Supabase CLI pinned to 3.6.0. PR #1 runs on `8211f68` passed (push + pull_request) |
 | Production deployment | ⏳ Ready, blocked on credentials | `scripts/deploy.sh` (free-plan guard) + [docs/deployment.md](docs/deployment.md); cross-provider runbook in [docs/cross-provider-test.md](docs/cross-provider-test.md) |
 | Pull request | ✅ Open | [omarrakram/HIVE#1](https://github.com/omarrakram/HIVE/pull/1) into `main` (created at the first commit) |
 | Repository visibility | ⚠️ Public | Must be made private by the owner; settings changes are blocked for this session |
@@ -53,6 +53,16 @@ _Last updated: 2026-12-14_
 - `pnpm typecheck`, `pnpm lint`, `pnpm build`: clean.
 
 ## Log
+
+### 2026-12-18: session 5 (CI hardening)
+
+- One PR run failed before any test ran: `supabase/setup-cli` with `version: latest` hit a
+  GitHub API rate limit. Pinned the CLI to 3.6.0 (the version used locally). Both runs on
+  `8211f68` are green.
+- Found the repository's **default branch is `claude/quirky-bohr-i934ie`**, not `main`.
+  Changing it needs the owner (settings writes are blocked here).
+- Still blocked on the owner: private visibility, and Vercel/Supabase access for deployment.
+  Remote Control lists no folder usable from a cloud session.
 
 ### 2026-12-14: session 4 (deployment prep)
 
