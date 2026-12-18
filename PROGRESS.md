@@ -23,7 +23,7 @@ _Last updated: 2026-12-14_
 | Claude Code connection | ✅ **Verified (connection)** | [demos/claude-code.md](docs/demos/claude-code.md) |
 | Docs site (`/docs`), guides, ADRs | ✅ Done | `docs/`, rendered at `/docs` |
 | CI | ✅ Green on GitHub | `.github/workflows/ci.yml`: checks job + live job (local Supabase in Actions, 27 integration tests, Playwright). Supabase CLI pinned to 3.6.0. PR #1 runs on `8211f68` passed (push + pull_request) |
-| Production deployment | ⏳ Ready, blocked on credentials | `scripts/deploy.sh` (free-plan guard) + [docs/deployment.md](docs/deployment.md); cross-provider runbook in [docs/cross-provider-test.md](docs/cross-provider-test.md) |
+| Production deployment | ✅ Live (verified) | https://hive-nine-khaki.vercel.app: Vercel Hobby (team `omaw`) + Supabase Free (`hive`, us-east-1). Deployed with `scripts/deploy.sh`; smoke-tested (see session 5 log). Cross-provider runbook: [docs/cross-provider-test.md](docs/cross-provider-test.md) |
 | Pull request | ✅ Open | [omarrakram/HIVE#1](https://github.com/omarrakram/HIVE/pull/1) into `main` (created at the first commit) |
 | Repository visibility | ⚠️ Public | Must be made private by the owner; settings changes are blocked for this session |
 
@@ -61,8 +61,20 @@ _Last updated: 2026-12-14_
   `8211f68` are green.
 - Found the repository's **default branch is `claude/quirky-bohr-i934ie`**, not `main`.
   Changing it needs the owner (settings writes are blocked here).
-- Still blocked on the owner: private visibility, and Vercel/Supabase access for deployment.
-  Remote Control lists no folder usable from a cloud session.
+- **Deployed** via Remote Control on the owner's PC (tokens stayed in a local file there,
+  never in chat). Plans checked first: Supabase org `free`, Vercel team `hobby`.
+  - `scripts/deploy.sh` created Supabase project `hive` (us-east-1), applied the 3
+    migrations, set 4 Vercel env vars, and deployed. Build took 54 s.
+  - Live checks: `/`, `/login`, `/docs`, `/api/health`, and both OAuth metadata
+    endpoints return 200. Unauthenticated `POST /api/mcp` returns 401 with
+    `WWW-Authenticate: Bearer resource_metadata=…`. The OAuth issuer is the production URL.
+  - Supabase Auth `site_url` and redirect allow-list point at the production URL.
+  - Limit: email confirmation is on and uses Supabase's built-in mailer. It sends only to
+    org members, at most 2 emails per hour. Add custom SMTP before inviting other people.
+- Script fixes found by the real run: the DB password is now saved to a private state file
+  instead of printed, and `projects create` passes `--yes` (the CLI refuses in agent mode
+  otherwise).
+- Still for the owner: make the repository private, and set the default branch to `main`.
 
 ### 2026-12-14: session 4 (deployment prep)
 

@@ -50,7 +50,7 @@ else
   fi
   DB_PASS=$(openssl rand -hex 20)
   step "Creating Supabase project '$NAME' in $REGION"
-  REF=$("${SB[@]}" projects create "$NAME" --org-id "$SUPABASE_ORG" --db-password "$DB_PASS" --region "$REGION" -o json | json 'v.id ?? v.ref')
+  REF=$("${SB[@]}" projects create "$NAME" --org-id "$SUPABASE_ORG" --db-password "$DB_PASS" --region "$REGION" --yes -o json | json 'v.id ?? v.ref')
   echo "project ref: $REF"
   # Never print the password. Save it so a re-run can resume with the same project.
   STATE="${HIVE_DEPLOY_STATE:-$HOME/.hive-deploy-state.env}"
